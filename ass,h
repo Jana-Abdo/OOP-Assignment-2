@@ -1,0 +1,36 @@
+
+class Memory {
+private:
+    uint8_t cells[256];
+    static void isValidIndex(int index);
+
+public:
+    Memory();
+    void setCell(int index, uint8_t value);
+    uint8_t getCell(int index);
+    void clear();
+};
+
+class RegisterFile {
+private:
+    uint8_t registers[16];
+    static void isValidIndex(int index);
+
+public:
+    RegisterFile();
+    void setRegister(int index, uint8_t value);
+    uint8_t getRegister(int index);
+    void clear();
+};
+
+class Screen {
+private:
+    string output;
+
+public:
+    Screen();
+    void write(uint8_t value);
+    void clear();
+    void displayOutput();
+};
+*.exe
