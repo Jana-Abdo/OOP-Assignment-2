@@ -1,4 +1,22 @@
 
+#pragma once
+
+#include <iostream>
+#include <string>
+#include <cstdint>
+#include <exception>
+
+using namespace std;
+
+// AddressError Class
+class AddressError : public exception {
+public:
+    const char* what() const noexcept override {
+        return "Invalid Memory Address";
+    }
+};
+
+// Memory Class
 class Memory {
 private:
     uint8_t cells[256];
@@ -11,6 +29,7 @@ public:
     void clear();
 };
 
+// RegisterFile Class
 class RegisterFile {
 private:
     uint8_t registers[16];
@@ -23,6 +42,7 @@ public:
     void clear();
 };
 
+// Screen Class
 class Screen {
 private:
     string output;
@@ -33,4 +53,3 @@ public:
     void clear();
     void displayOutput();
 };
-*.exe
