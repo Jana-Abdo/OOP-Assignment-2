@@ -1,5 +1,23 @@
 #include "ass.h"
 
+
+
+// VoleError Implementation
+
+VoleError::VoleError(const string& msg) {
+    message = msg;
+}
+
+string VoleError::what() const {
+    return message;
+}
+
+// AddressError Implementation
+
+AddressError::AddressError()
+    : VoleError("Invalid Memory Address") {
+}
+
 // Memory Implementation
 
 Memory::Memory() {
@@ -8,20 +26,12 @@ Memory::Memory() {
     }
 }
 
-void Memory::isValidIndex(int index) {
-    if (index < 0 || index >= 256) {
-        throw AddressError();
-    }
+uint8_t Memory::read(uint8_t address) {
+    return cells[address];
 }
 
-void Memory::setCell(int index, uint8_t value) {
-    isValidIndex(index);
-    cells[index] = value;
-}
-
-uint8_t Memory::getCell(int index) {
-    isValidIndex(index);
-    return cells[index];
+void Memory::write(uint8_t address, uint8_t value) {
+    cells[address] = value;
 }
 
 void Memory::clear() {
@@ -29,7 +39,6 @@ void Memory::clear() {
         cells[i] = 0;
     }
 }
-
 
 // RegisterFile Implementation
 
@@ -39,20 +48,20 @@ RegisterFile::RegisterFile() {
     }
 }
 
-void RegisterFile::isValidIndex(int index) {
-    if (index < 0 || index >= 16) {
+void RegisterFile::isValidIndex(uint8_t index) {
+    if (index >= 16) {
         throw AddressError();
     }
 }
 
-void RegisterFile::setRegister(int index, uint8_t value) {
-    isValidIndex(index);
-    registers[index] = value;
+uint8_t RegisterFile::getValue(uint8_t reg) {
+    isValidIndex(reg);
+    return registers[reg];
 }
 
-uint8_t RegisterFile::getRegister(int index) {
-    isValidIndex(index);
-    return registers[index];
+void RegisterFile::setValue(uint8_t reg, uint8_t value) {
+    isValidIndex(reg);
+    registers[reg] = value;
 }
 
 void RegisterFile::clear() {
@@ -60,7 +69,6 @@ void RegisterFile::clear() {
         registers[i] = 0;
     }
 }
-
 
 // Screen Implementation
 
@@ -79,3 +87,4 @@ void Screen::clear() {
 void Screen::displayOutput() {
     cout << output << endl;
 }
+
