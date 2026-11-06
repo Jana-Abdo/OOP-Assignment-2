@@ -4,28 +4,34 @@
 #include <iostream>
 #include <string>
 #include <cstdint>
-#include <exception>
 
 using namespace std;
 
-// AddressError Class
-class AddressError : public exception {
+// VoleError Class
+class VoleError {
+protected:
+    string message;
+
 public:
-    const char* what() const noexcept override {
-        return "Invalid Memory Address";
-    }
+    VoleError(const string& msg);
+    string what() const;
+};
+
+// AddressError Class
+class AddressError : public VoleError {
+public:
+    AddressError();
 };
 
 // Memory Class
 class Memory {
 private:
     uint8_t cells[256];
-    static void isValidIndex(int index);
 
 public:
     Memory();
-    void setCell(int index, uint8_t value);
-    uint8_t getCell(int index);
+    uint8_t read(uint8_t address);
+    void write(uint8_t address, uint8_t value);
     void clear();
 };
 
@@ -33,12 +39,13 @@ public:
 class RegisterFile {
 private:
     uint8_t registers[16];
-    static void isValidIndex(int index);
+
+    static void isValidIndex(uint8_t index);
 
 public:
     RegisterFile();
-    void setRegister(int index, uint8_t value);
-    uint8_t getRegister(int index);
+    uint8_t getValue(uint8_t reg);
+    void setValue(uint8_t reg, uint8_t value);
     void clear();
 };
 
@@ -53,3 +60,4 @@ public:
     void clear();
     void displayOutput();
 };
+
