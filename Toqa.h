@@ -1,16 +1,15 @@
 #pragma once
 
-#include <iostream>
 #include <string>
 #include <exception>
 
 using namespace std;
 
 class UI {
-    private:
+private:
     VoleMachine &machine;
 
-    public:
+public:
     UI(VoleMachine& machine);
     void displayMenu();
     int getUserChoice();
@@ -20,13 +19,13 @@ class UI {
 };
 //*******//*********//*******//************//*************//
 class AppController{
-    private:
+private:
     VoleMachine machine;
     UI ui;
 
     void runMenuLoop();
 
-    public:
+public:
     AppController();
     void start();
 
@@ -34,10 +33,10 @@ class AppController{
 //******//********//************//********//***********//
 class VoleError : public exception
 {
-    protected:
+protected:
     string message;
 
-    public:
+public:
      explicit VoleError(const string& msg = "");
      const char* what() const noexcept override ;
 };
