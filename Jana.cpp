@@ -3,7 +3,8 @@
 
 using namespace std;
 
-// Errors
+//errors
+
 VoleError::VoleError(const string& msg) : message(msg) {}
 
 const char* VoleError::what() const noexcept {
@@ -20,10 +21,11 @@ AddressError::AddressError(const string& msg)
     : VoleError(msg) {}
 
 
-/////////////////////////////////////////////////
-// Instruction
+ // Instruction
+Instruction::Instruction()
+    :op(Opcode::HALT), r(0), s(0), t(0), xy(0) {}
 
-Instruction::Instruction(uint16_t word) : raw(word) {
+Instruction::Instruction(uint16_t word) {
 
     uint8_t opCodeVal = (word & 0xF000) >> 12;
 
@@ -63,98 +65,19 @@ Instruction Instruction::parse(uint16_t word) {
     return Instruction(word);
 }
 
-bool Instruction::isValid() const {
-    uint8_t opCodeVal = (raw & 0xF000) >> 12;
 
-    return opCodeVal >= 1 && opCodeVal <= 0xC;
-}
-
-
-/////////////////////////////////////////////////
-// ALU
-
-uint8_t ALU::addInteger(uint8_t s, uint8_t t) {
-    return static_cast<uint8_t>(s + t);
-}
-
-float ALU::byteToFloat(uint8_t b) {
-
-    int sign = (b & 0x80) ? -1 : 1;
-    int exponent = (b >> 4) & 0x07;
-    int mantissa = b & 0x0F;
-
-    return sign * (mantissa / 16.0f) * pow(2.0f, exponent - 4);
-}
-
-uint8_t ALU::floatToByte(float val) {
-
-    if (val == 0) {
-        return 0;
-    }
-
-    int sign = val < 0 ? 1 : 0;
-
-    val = fabs(val);
-
-    int exponent = 4;
-
-    while (val >= 1 && exponent < 7) {
-        val /= 2;
-        exponent++;
-    }
-
-    while (val < 0.5 && exponent > 0) {
-        val *= 2;
-        exponent--;
-    }
-
-    int mantissa = static_cast<int>(val * 16);
-
-    if (mantissa > 15) {
-        mantissa = 15;
-    }
-
-    return (sign << 7) | (exponent << 4) | mantissa;
-}
-
-uint8_t ALU::addFloatingPoint(uint8_t s, uint8_t t) {
-
-    float num1 = byteToFloat(s);
-    float num2 = byteToFloat(t);
-
-    return floatToByte(num1 + num2);
-}
-
-uint8_t ALU::bitwiseOr(uint8_t s, uint8_t t) {
-    return s | t;
-}
-
-uint8_t ALU::bitwiseAnd(uint8_t s, uint8_t t) {
-    return s & t;
-}
-
-uint8_t ALU::bitwiseXor(uint8_t s, uint8_t t) {
-    return s ^ t;
-}
-
-uint8_t ALU::rotateRight(uint8_t value, uint8_t count) {
-
-    count %= 8;
-
-    if (count == 0) {
-        return value;
-    }
-
-    return (value >> count) | (value << (8 - count));
-}
-
-
-/////////////////////////////////////////////////
 // Program
 
-namespace {
+Program::Program() : startAddress(0) {}
 
-Program readProgram(const string& fileName) {
+void Program::validateStartAddress(uint8_t startAddress) {
+
+    if (startAddress > 0xFC || startAddress % 2 != 0) {
+        throw AddressError("Invalid start address.");
+    }
+}
+
+Program Program::loadFromFile(const string& fileName) {
 
     ifstream file(fileName);
 
@@ -163,8 +86,6 @@ Program readProgram(const string& fileName) {
     }
 
     Program program;
-    program.startAddress = 0;
-
     string line;
     string token;
 
@@ -212,19 +133,4 @@ Program readProgram(const string& fileName) {
     return program;
 }
 
-}
-
-void Program::validateStartAddress(uint8_t startAddress) {
-
-    if (startAddress > 0xFC || startAddress % 2 != 0) {
-        throw AddressError("Invalid start address.");
-    }
-}
-
-void Program::validateProgram(const string& fileName) {
-    readProgram(fileName);
-}
-
-Program Program::loadFromFile(const string& fileName) {
-    return readProgram(fileName);
-}
+  

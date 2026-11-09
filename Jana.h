@@ -1,5 +1,4 @@
-#ifndef JANA_H
-#define JANA_H
+#pragma once
 
 #include <iostream>
 #include <string>
@@ -9,6 +8,7 @@
 #include <cmath>
 #include <fstream>
 #include <sstream>
+#include <cctype>
 
 using namespace std;
 
@@ -34,10 +34,9 @@ public:
 
 class AddressError : public VoleError {
 public:
-    AddressError(const string& msg);
+    AddressError(const string& msg = "Invalid address.");
 };
 
-/////////////////////////////////////////////////
 // Opcode
 enum class Opcode {
     LOAD_MEM = 0x1,
@@ -53,16 +52,14 @@ enum class Opcode {
     JUMP_EQ = 0xB,
     HALT = 0xC
 };
-
-/////////////////////////////////////////////////
 // Instruction
 class Instruction {
 private:
-    uint16_t raw;
     Opcode op;
     uint8_t r, s, t, xy;
 
 public:
+    Instruction();
     Instruction(uint16_t word);
 
     Opcode getOpcode() const;
@@ -72,10 +69,9 @@ public:
     uint8_t getXY() const;
 
     static Instruction parse(uint16_t word);
-    bool isValid() const;
+   
 };
 
-/////////////////////////////////////////////////
 // ALU
 class ALU {
 private:
@@ -93,15 +89,14 @@ public:
     uint8_t rotateRight(uint8_t value, uint8_t count);
 };
 
-/////////////////////////////////////////////////
 // Program
-struct Program {
+class Program {
+public:
     vector<uint16_t> instructions;
     uint8_t startAddress;
 
+    Program();
+
     static Program loadFromFile(const string& fileName);
-    static void validateProgram(const string& fileName);
     static void validateStartAddress(uint8_t startAddress);
 };
-
-#endif
