@@ -4,7 +4,9 @@
 using namespace std;
 int main() {
 
-
+    AppController.start();
 
     
 }
+
+
