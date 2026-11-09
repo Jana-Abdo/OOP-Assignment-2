@@ -19,11 +19,18 @@ void UI::displayMenu() {
 }
 
 int UI::getUserChoice() {
-    int input;
-    cout << "Write the number chosen:\n";
-    cin >> input;
 
-    if (input != 1 && input != 2 && input != 3 && input != 4 && input != 5) {
+    int input;
+
+    cout << "Write the number chosen:\n";
+
+    if (!(cin >> input)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        return 0;
+    }
+
+    if (input < 1 || input > 5) {
         cout << "Please enter only a number from 1 to 5\n";
     }
 
@@ -31,11 +38,15 @@ int UI::getUserChoice() {
 }
 
 void UI::displayState() {
+
     cout << "___Memory State___\n";
+
     Memory mem = machine.getMemory();
 
     for (int i = 0; i < 256; i++) {
-        cout << "cell" << i << "  " << static_cast<int>(mem.read(static_cast<uint8_t>(i))) << "    ";
+
+        cout << "cell " << i << "  "
+             << static_cast<int>(mem.read(static_cast<uint8_t>(i))) << "    ";
 
         if ((i + 1) % 16 == 0) {
             cout << endl;
@@ -43,36 +54,46 @@ void UI::displayState() {
     }
 
     cout << "___Registers State___\n";
-    RegisterFile regfile = machine.getRegisters();
+
+    RegisterFile regs = machine.getRegisters();
 
     for (int j = 0; j < 16; j++) {
-        cout << "R" << j << " : " << static_cast<int>(regfile.getValue(static_cast<uint8_t>(j))) << endl;
+        cout << "R" << j << " : "
+             << static_cast<int>(regs.getValue(static_cast<uint8_t>(j))) << endl;
     }
 
     cout << "___Screen output___\n";
     machine.getScreen().displayOutput();
 
     cout << "___Machine Status___\n";
-    CpuState state = machine.getState();
 
-    if (state == CpuState::RUNNING) {
+    CpuState currentState = machine.getState();
+
+    if (currentState == CpuState::RUNNING) {
         cout << "The machine is running now.\n";
-    } else if (state == CpuState::HALTED) {
+    }
+    else if (currentState == CpuState::HALTED) {
         cout << "The machine is stopped. It is halted.\n";
-    } else if (state == CpuState::IDLE) {
+    }
+    else if (currentState == CpuState::IDLE) {
         cout << "The machine is idle.\n";
-    } else if (state == CpuState::ERROR) {
+    }
+    else {
         cout << "The machine encountered an error.\n";
     }
 
-    uint8_t pc = machine.getPC();
-    cout << "The operation will run is at address " << static_cast<int>(pc) << "\n";
+    cout << "The operation will run is at address "
+         << static_cast<int>(machine.getPC()) << "\n";
 }
 
+
 string UI::promptForInput(string prompt) {
+
     cout << prompt << endl;
+
     string input;
     cin >> input;
+
     return input;
 }
 
@@ -80,38 +101,50 @@ string UI::promptForInput(string prompt) {
 
 AppController::AppController() : machine(), ui(machine) {}
 
-void AppController::start() {
-    runMenuLoop();
-}
-
 void AppController::runMenuLoop() {
+
     int userChoice = 0;
 
     while (userChoice != 5) {
+
         ui.displayMenu();
         userChoice = ui.getUserChoice();
 
         switch (userChoice) {
+
         case 1: {
             string filename = ui.promptForInput("Enter the program file name: ");
 
             try {
                 Program p = Program::loadFromFile(filename);
                 machine.loadProgram(p);
+                cout << "Program loaded successfully.\n";
             }
-            catch (const exception& except) {
-                cout << "Error loading program: " << except.what() << "\n";
+            catch (const exception& e) {
+                cout << "Error loading program: " << e.what() << "\n";
             }
+
             break;
         }
+
         case 2:
-            machine.step();
-            ui.displayState();
+            try {
+                machine.step();
+                ui.displayState();
+            }
+            catch (const exception& e) {
+                cout << "Machine error: " << e.what() << "\n";
+            }
             break;
 
         case 3:
-            machine.run();
-            ui.displayState();
+            try {
+                machine.run();
+                ui.displayState();
+            }
+            catch (const exception& e) {
+                cout << "Machine error: " << e.what() << "\n";
+            }
             break;
 
         case 4:
@@ -126,6 +159,10 @@ void AppController::runMenuLoop() {
             cout << "Invalid choice please enter from 1 to 5.\n";
         }
     }
+}
+
+void AppController::start() {
+    runMenuLoop();
 }
 
 // VoleError
