@@ -1,6 +1,14 @@
 #pragma once
-
+/**#pragma once
 #include<iostream>
+class print{
+public:
+    int x;
+    //print();
+    void func() ;
+
+
+};*/
 
 #ifndef _VOLY_H
 #define _VOLY_H
