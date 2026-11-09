@@ -7,6 +7,7 @@ void print::func() {
 }*/
 
 #include"voly.h"
+#include<cstdlib>
 using namespace std;
 ////////////vole error 
 VoleError::VoleError(const string& msg) : message(msg) {}
@@ -261,57 +262,79 @@ bool Instruction::isValid() const {
 }
 
 ////////////////////////////////////////volemachine//////////////////////////////
+/*void VoleMachine::loadProgram(Program program) {
+    pc = Program.startAddress;
+    uint8_t low = Program.instructions[0] & 0xFF;
+    uint8_t high = (Program.instructions[0] >> 8) & 0xFF;
+    memory.write(pc, low);
+    memory.write(pc + 1, high)
+
+    uint16_t word2 = (high << 8) | low;
+    Instruction::parse(word);
+
+}*/
+
+void VoleMachine::editMemory(uint8_t address, uint8_t value) {
+    memory.write(address, value);
+
+}
+void VoleMachine::editRegister(uint8_t reg, uint8_t value) {
+    registers.setValue(address, value);
+
+}
+
+
+
+
+
 void VoleMachine::loadProgram(Program program){
     pc = Program.startAddress;
     for (int h =0;h< Program.instructions.size();h++) {
         uint8_t low = Program.instructions[h] & 0xFF;
         uint8_t high = (Program.instructions[h] >> 8) & 0xFF;
         memory.write(pc, low);
-        memory.write(pc+1, high)
+        memory.write(pc + 1, high);
     }
     uint16_t word2 = (high << 8) | low;
     Instruction::parse(word);
-
-    
-
+    pc += 2;
 }
 
-bool VoleMachine::step(program startAddress) {
+bool VoleMachine::step(Program.startAddress){
     //memory.write(program.bytes);
    // startAddress = 
     //pc = startAddress;
-    loadProgram(program);
+    //loadProgram(program);
+    memory.read(pc);
+    memory.read(pc+1);
+
     parse(word2);
-
-
-
-
     //here wady instruction in start address to instruction classs
     if (instruction.getOpcode() == 0x1) {
         //r registers[reg] = *xy num in xy address
-        registers.setValue(*r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
+        registers.editRegister(r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
         //should the pc increase by one 
     }
     else if (instruction.getOpcode() == 0x2) {
-        registers.setValue(getR(), getXY())
+        registers.setValue(getR(), getXY());
             //registers[*r] = xy;
 
     }
     else if (instruction.getOpcode() == 3) { //extra screen 0FF
-        memory.write(getXY(), registers.getValue(getR());
+        memory.editRegister(getXY(), registers.getValue(getR());
         // memory[*xy] = registers[r];
     }
     else if (instruction.getOpcode() == 4) {
-        registers.setValue(getS()) = registers.getValue(getS());
+        registers.editRegister(getS()) = registers.getValue(getS());
         // registers[s] = registers[r];
 
     }
     else if (instruction.getOpcode() == 5) {
         // registers[r] = *s + *t;   /// alu
-        setValue(getR(), alu.addInteger(s, t));
+        editRegister(getR(), alu.addInteger(s, t));
     }
     else if (instruction.getOpcode() == 6) {
-        setValue(get(R), alu.addFloatingPoint(s, t));
+        editRegister(getR(), alu.addFloatingPoint(s, t));
         // registers[r] = float(*s + *t); // alu
     }
     else if (instruction.getOpcode() == 7) {  //alu
@@ -323,22 +346,97 @@ bool VoleMachine::step(program startAddress) {
         //alu
     }
     else if (instruction.getOpcode() == 9) {
-        //exclusive or
-
+        alu.bitwiseXor(s, t);
     }
     else if (instruction.getOpcode() == 0xA) {
         alu.rotateRight(value, count)
 
     }
     else if (instruction.getOpcode() == 0xB) {
-        //jump
-    }
-
-
-    else if (instruction.getOpcode() == 0xC) {
-        //stop()
+        if(registers[0] ==registers[getR()]) {
+            pc = getXY();
+        
+        
+        }
+   else if (instruction.getOpcode() == 0xC) {
+        exit(0);
     }
 }
+void run(){
+    for (int d =0;d< Program.instructions.size();d++) {
+        memory.read(pc+d);
+        memory.read(pc + d+1);
+        parse(word2);
+        
+        //here wady instruction in start address to instruction classs
+        if (instruction.getOpcode() == 0x1) {
+            //r registers[reg] = *xy num in xy address
+            registers.editRegister(*r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
+            //should the pc increase by one 
+        }
+        else if (instruction.getOpcode() == 0x2) {
+            registers.editRegister(getR(), getXY());
+            //registers[*r] = xy;
+
+        }
+        else if (instruction.getOpcode() == 3) { //extra screen 0FF
+            memory.editMemory(getXY(), registers.getValue(getR());
+            // memory[*xy] = registers[r];
+        }
+        else if (instruction.getOpcode() == 4) {
+            registers.editRegister(getS()) = registers.getValue(getS());
+            // registers[s] = registers[r];
+
+        }
+        else if (instruction.getOpcode() == 5) {
+            // registers[r] = *s + *t;   /// alu
+            editRegister(getR(), alu.addInteger(s, t));
+        }
+        else if (instruction.getOpcode() == 6) {
+            editRegister(get(R), alu.addFloatingPoint(s, t));
+            // registers[r] = float(*s + *t); // alu
+        }
+        else if (instruction.getOpcode() == 7) {  //alu
+            alu.bitwiseOr(s, t);
+
+        }
+        else if (instruction.getOpcode() == 8) {
+            alu.bitwiseAnd(s, t);
+            //alu
+        }
+        else if (instruction.getOpcode() == 9) {
+            alu.bitwiseXor(s, t);
+        }
+        else if (instruction.getOpcode() == 0xA) {
+            alu.rotateRight(value, count)
+
+        }
+        else if (instruction.getOpcode() == 0xB) {
+            if (registers[0] == registers[getR()]) {
+                pc = getXY();
+
+
+            }
+            else if (instruction.getOpcode() == 0xC) {
+                exit(0);
+            }
+
+
+
+
+
+
+}
+
+
+}
+
+
+
+
+
+
+
     ///////////////////UI
     
         void UI::displayMenu() {
@@ -416,7 +514,7 @@ bool VoleMachine::step(program startAddress) {
 
     
 
-/////screen
+//////////////////////////screen
     Screen::Screen() {
         output = "";
     }
@@ -432,15 +530,8 @@ bool VoleMachine::step(program startAddress) {
     void Screen::displayOutput() {
         cout << output << endl;
     }
-///////////appcontroller
-    void AppController::start() {
-        ui.displayMenu();
-        ui.getUserChoice();
+///////////////////////appcontroller
     
-    
-    
-    };
-
         void AppController::runMenuLoop() {
             int UserChoice = 0;
             while (UserChoice != 5) {
@@ -481,5 +572,13 @@ bool VoleMachine::step(program startAddress) {
                 cout << "You exited the program.\n";
             }
         }
-    
+        void AppController::start() {
+            ui.displayMenu();
+            ui.getUserChoice();
+            runMenuLoop();
+            
 
+           
+
+
+        };
