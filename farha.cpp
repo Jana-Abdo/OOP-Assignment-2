@@ -1,12 +1,6 @@
-/**#include "voly.h"
-using namespace std;
-void print::func() {
-    cout << x;
 
 
-}*/
-
-#include"voly.h"
+#include"farha.h"
 #include<cstdlib>
 using namespace std;
 ////////////vole error 
@@ -262,22 +256,7 @@ bool Instruction::isValid() const {
 }
 
 ////////////////////////////////////////volemachine//////////////////////////////
-/*void VoleMachine::loadProgram(Program program) {
-    pc = Program.startAddress;
-    uint8_t low = Program.instructions[0] & 0xFF;
-    uint8_t high = (Program.instructions[0] >> 8) & 0xFF;
-    memory.write(pc, low);
-    memory.write(pc + 1, high)
 
-    uint16_t word2 = (high << 8) | low;
-    Instruction::parse(word);
-
-}*/
-
-void VoleMachine::editMemory(uint8_t address, uint8_t value) {
-    memory.write(address, value);
-
-}
 void VoleMachine::editRegister(uint8_t reg, uint8_t value) {
     registers.setValue(address, value);
 
@@ -287,150 +266,154 @@ void VoleMachine::editRegister(uint8_t reg, uint8_t value) {
 
 
 
-void VoleMachine::loadProgram(Program program){
-    pc = Program.startAddress;
-    for (int h =0;h< Program.instructions.size();h++) {
-        uint8_t low = Program.instructions[h] & 0xFF;
-        uint8_t high = (Program.instructions[h] >> 8) & 0xFF;
-        memory.write(pc, low);
-        memory.write(pc + 1, high);
-    }
+void VoleMachine::editMemory(uint8_t address, uint8_t value){
+        memory.write(address, value);
+
+};
+void VoleMachine::LoadProgram(Program program){
+        pc = program.startAddress;
+        for(int i = 0; i< program.instructions.size();i++){
+        uint8_t low = program.instructions.at(i) &0xFF;
+        uint8_t high =( program.instructions.at(i)>> 8 ) &0xFF;
+        editMemory(pc, low);
+        editMemory(pc+1, high);
+        pc+=2;
+        }
     uint16_t word2 = (high << 8) | low;
-    Instruction::parse(word);
-    pc += 2;
+    Instruction::parse(word2);
+
 }
 
-bool VoleMachine::step(Program.startAddress){
+
+bool VoleMachine::step() {
     //memory.write(program.bytes);
    // startAddress = 
     //pc = startAddress;
     //loadProgram(program);
     memory.read(pc);
-    memory.read(pc+1);
+    memory.read(pc + 1);
 
-    parse(word2);
+    //Instruction::parse(word2);
     //here wady instruction in start address to instruction classs
-    if (instruction.getOpcode() == 0x1) {
+    if (uint8_t(instruction.getOpcode()) == 1) {
         //r registers[reg] = *xy num in xy address
-        registers.editRegister(r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
+        editRegister(instruction.getR(), memory.read(instruction.getXY()));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
         //should the pc increase by one 
     }
-    else if (instruction.getOpcode() == 0x2) {
-        registers.setValue(getR(), getXY());
-            //registers[*r] = xy;
+    else if (uint8_t(instruction.getOpcode()) == 2) {
+        registers.setValue(instruction.getR(), instruction.getXY());
+        //registers[*r] = xy;
 
     }
-    else if (instruction.getOpcode() == 3) { //extra screen 0FF
-        memory.editRegister(getXY(), registers.getValue(getR());
+    else if (uint8_t(instruction.getOpcode()) == 3) { //extra screen 0FF
+        editMemory(instruction.getXY(), registers.getValue(instruction.getR()));
         // memory[*xy] = registers[r];
     }
-    else if (instruction.getOpcode() == 4) {
-        registers.editRegister(getS()) = registers.getValue(getS());
+    else if (uint8_t(instruction.getOpcode()) == 4) {
+        editRegister(instruction.getS(), registers.getValue(instruction.getS()));
         // registers[s] = registers[r];
 
     }
-    else if (instruction.getOpcode() == 5) {
+    else if (uint8_t(instruction.getOpcode()) == 5) {
         // registers[r] = *s + *t;   /// alu
-        editRegister(getR(), alu.addInteger(s, t));
+        editRegister(instruction.getR(), alu.addInteger(instruction.getS(), instruction.getT()));
     }
-    else if (instruction.getOpcode() == 6) {
-        editRegister(getR(), alu.addFloatingPoint(s, t));
+    else if (uint8_t(instruction.getOpcode()) == 6) {
+        editRegister(instruction.getR(), alu.addFloatingPoint(instruction.getS(), instruction.getT()));
         // registers[r] = float(*s + *t); // alu
     }
-    else if (instruction.getOpcode() == 7) {  //alu
-        alu.bitwiseOr(s, t);
+    else if (uint8_t(instruction.getOpcode()) == 7) {  //alu
+        alu.bitwiseOr(instruction.getS(), instruction.getT());
 
     }
-    else if (instruction.getOpcode() == 8) {
-        alu.bitwiseAnd(s, t);
+    else if (uint8_t(instruction.getOpcode()) == 8) {
+        alu.bitwiseAnd(instruction.getS(), instruction.getT());
         //alu
     }
-    else if (instruction.getOpcode() == 9) {
-        alu.bitwiseXor(s, t);
+    else if (uint8_t(instruction.getOpcode()) == 9) {
+        alu.bitwiseXor(instruction.getS(), instruction.getT());
     }
-    else if (instruction.getOpcode() == 0xA) {
-        alu.rotateRight(value, count)
+    else if (uint8_t(instruction.getOpcode()) == 0xA) {
+        alu.rotateRight(0x00, 0x00);
 
     }
-    else if (instruction.getOpcode() == 0xB) {
-        if(registers[0] ==registers[getR()]) {
-            pc = getXY();
-        
-        
+    else if (uint8_t(instruction.getOpcode()) == 0xB) {
+        if (registers.getValue(0) == registers.getValue(instruction.getR())) {
+            pc = instruction.getXY();
         }
-   else if (instruction.getOpcode() == 0xC) {
+    }
+
+    else if (uint8_t(instruction.getOpcode()) == 0xC) {
         exit(0);
     }
 }
-void run(){
-    for (int d =0;d< Program.instructions.size();d++) {
-        memory.read(pc+d);
-        memory.read(pc + d+1);
-        parse(word2);
-        
+
+void VoleMachine::run() {
+    Program program;
+    for (int d = 0; d < program.instructions.size(); d++) {
+        memory.read(pc + d);
+        memory.read(pc + d + 1);
+        //Instruction::parse(word2);
+
         //here wady instruction in start address to instruction classs
-        if (instruction.getOpcode() == 0x1) {
+        if (uint8_t(instruction.getOpcode()) == 0x1) {
             //r registers[reg] = *xy num in xy address
-            registers.editRegister(*r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
+            editRegister(instruction.getR(), memory.read(instruction.getXY()));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
             //should the pc increase by one 
         }
-        else if (instruction.getOpcode() == 0x2) {
-            registers.editRegister(getR(), getXY());
+        else if (uint8_t(instruction.getOpcode()) == 0x2) {
+            editRegister(instruction.getR(), instruction.getXY());
             //registers[*r] = xy;
 
         }
-        else if (instruction.getOpcode() == 3) { //extra screen 0FF
-            memory.editMemory(getXY(), registers.getValue(getR());
+        else if (uint8_t(instruction.getOpcode()) == 3) { //extra screen 0FF
+            editMemory(instruction.getXY(), registers.getValue(instruction.getR()));
             // memory[*xy] = registers[r];
         }
-        else if (instruction.getOpcode() == 4) {
-            registers.editRegister(getS()) = registers.getValue(getS());
+        else if (uint8_t(instruction.getOpcode()) == 4) {
+            editRegister(instruction.getS(), registers.getValue(instruction.getS()));
             // registers[s] = registers[r];
 
         }
-        else if (instruction.getOpcode() == 5) {
+        else if (uint8_t(instruction.getOpcode()) == 5) {
             // registers[r] = *s + *t;   /// alu
-            editRegister(getR(), alu.addInteger(s, t));
+            editRegister(instruction.getR(), alu.addInteger(instruction.getS(), instruction.getT()));
         }
-        else if (instruction.getOpcode() == 6) {
-            editRegister(get(R), alu.addFloatingPoint(s, t));
+        else if (uint8_t(instruction.getOpcode()) == 6) {
+            editRegister(instruction.getR(), alu.addFloatingPoint(instruction.getS(), instruction.getT()));
             // registers[r] = float(*s + *t); // alu
         }
-        else if (instruction.getOpcode() == 7) {  //alu
-            alu.bitwiseOr(s, t);
+        else if (uint8_t(instruction.getOpcode()) == 7) {  //alu
+            alu.bitwiseOr(instruction.getS(), instruction.getT());
 
         }
-        else if (instruction.getOpcode() == 8) {
-            alu.bitwiseAnd(s, t);
+        else if (uint8_t(instruction.getOpcode()) == 8) {
+            alu.bitwiseAnd(instruction.getS(), instruction.getT());
             //alu
         }
-        else if (instruction.getOpcode() == 9) {
-            alu.bitwiseXor(s, t);
+        else if (uint8_t(instruction.getOpcode()) == 9) {
+            alu.bitwiseXor(instruction.getS(), instruction.getT());
         }
-        else if (instruction.getOpcode() == 0xA) {
-            alu.rotateRight(value, count)
+        else if (uint8_t(instruction.getOpcode()) == 0xA) {
+            alu.rotateRight(0x00, 0x00);
 
         }
-        else if (instruction.getOpcode() == 0xB) {
-            if (registers[0] == registers[getR()]) {
-                pc = getXY();
+        else if (uint8_t(instruction.getOpcode()) == 0xB) {
+            if (registers.getValue(0) == registers.getValue(instruction.getR())) {
+                pc = instruction.getXY();
 
 
             }
-            else if (instruction.getOpcode() == 0xC) {
+            else if (uint8_t(instruction.getOpcode()) == 0xC) {
                 exit(0);
             }
+        }
 
 
-
-
-
-
-}
+    }
 
 
 }
-
 
 
 
