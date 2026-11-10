@@ -1,10 +1,4 @@
-/**#include "voly.h"
-using namespace std;
-void print::func() {
-    cout << x;
 
-
-}*/
 
 #include"voly.h"
 #include<cstdlib>
@@ -301,41 +295,36 @@ void VoleMachine::loadProgram(Program program){
 }
 
 bool VoleMachine::step(Program.startAddress){
-    //memory.write(program.bytes);
-   // startAddress = 
-    //pc = startAddress;
-    //loadProgram(program);
     memory.read(pc);
     memory.read(pc+1);
 
     parse(word2);
-    //here wady instruction in start address to instruction classs
+    
     if (instruction.getOpcode() == 0x1) {
-        //r registers[reg] = *xy num in xy address
-        registers.editRegister(r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
-        //should the pc increase by one 
+
+        registers.editRegister(r, memory.read(*xy));  
+        
     }
     else if (instruction.getOpcode() == 0x2) {
         registers.setValue(getR(), getXY());
-            //registers[*r] = xy;
+
 
     }
     else if (instruction.getOpcode() == 3) { //extra screen 0FF
         memory.editRegister(getXY(), registers.getValue(getR());
-        // memory[*xy] = registers[r];
+    
     }
     else if (instruction.getOpcode() == 4) {
         registers.editRegister(getS()) = registers.getValue(getS());
-        // registers[s] = registers[r];
 
     }
     else if (instruction.getOpcode() == 5) {
-        // registers[r] = *s + *t;   /// alu
+
         editRegister(getR(), alu.addInteger(s, t));
     }
     else if (instruction.getOpcode() == 6) {
         editRegister(getR(), alu.addFloatingPoint(s, t));
-        // registers[r] = float(*s + *t); // alu
+    
     }
     else if (instruction.getOpcode() == 7) {  //alu
         alu.bitwiseOr(s, t);
@@ -368,33 +357,33 @@ void run(){
         memory.read(pc + d+1);
         parse(word2);
         
-        //here wady instruction in start address to instruction classs
+    
         if (instruction.getOpcode() == 0x1) {
-            //r registers[reg] = *xy num in xy address
-            registers.editRegister(*r, memory.read(*xy));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
-            //should the pc increase by one 
+        
+            registers.editRegister(*r, memory.read(*xy));  
+        
         }
         else if (instruction.getOpcode() == 0x2) {
             registers.editRegister(getR(), getXY());
-            //registers[*r] = xy;
+            
 
         }
         else if (instruction.getOpcode() == 3) { //extra screen 0FF
             memory.editMemory(getXY(), registers.getValue(getR());
-            // memory[*xy] = registers[r];
+        
         }
         else if (instruction.getOpcode() == 4) {
             registers.editRegister(getS()) = registers.getValue(getS());
-            // registers[s] = registers[r];
+        
 
         }
         else if (instruction.getOpcode() == 5) {
-            // registers[r] = *s + *t;   /// alu
+        
             editRegister(getR(), alu.addInteger(s, t));
         }
         else if (instruction.getOpcode() == 6) {
             editRegister(get(R), alu.addFloatingPoint(s, t));
-            // registers[r] = float(*s + *t); // alu
+        
         }
         else if (instruction.getOpcode() == 7) {  //alu
             alu.bitwiseOr(s, t);
