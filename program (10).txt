@@ -1,0 +1,14 @@
+; This program checks whether a number stored in memory is even or odd.
+; It displays 00 for even numbers and 01 for odd numbers.
+
+2000
+1120
+2201
+8312
+B310
+2101
+31FF
+C000
+2100
+31FF
+C000
