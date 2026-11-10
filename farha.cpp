@@ -293,8 +293,7 @@ bool VoleMachine::step() {
     //Instruction::parse(word2);
     if (uint8_t(instruction.getOpcode()) == 1) {
         //r registers[reg] = *xy num in xy address
-        editRegister(instruction.getR(), memory.read(instruction.getXY()));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
-        //should the pc increase by one 
+        editRegister(instruction.getR(), memory.read(instruction.getXY()));  
     }
     else if (uint8_t(instruction.getOpcode()) == 2) {
         registers.setValue(instruction.getR(), instruction.getXY());
