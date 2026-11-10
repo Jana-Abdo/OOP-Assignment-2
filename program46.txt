@@ -1,0 +1,16 @@
+; ------------------------------------------------------------
+; Team members:
+; Hussein Sabry Hussein : 20250199
+; Zeyad Nasser Farouk : 20250264
+; Karim Sherif Abdelhamid : 20250486
+; Yassa Mazhar Halim : 20251486
+; ------------------------------------------------------------
+; Vole Machine Program
+; Purpose: Load two numbers (43 and 24), add them,
+; and display the result (67) on the screen.
+; ------------------------------------------------------------
+222B ; Load value 43 into register 2
+2318 ; Load value 24 into register 3
+5423 ; Add registers 2 and 3, put result in register 4
+34FF ; Store register 4 into memory[FF] (screen output)
+C000 ; Halt
