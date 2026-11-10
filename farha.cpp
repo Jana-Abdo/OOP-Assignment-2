@@ -1,6 +1,6 @@
 
 
-#include"voly.h"
+#include"farha.h"
 #include<cstdlib>
 using namespace std;
 ////////////vole error 
