@@ -4,8 +4,10 @@
 using namespace std;
 int main() {
 
-    AppController.start();
+AppController app;
+app.start();
 
+return 0;
     
 }
 
