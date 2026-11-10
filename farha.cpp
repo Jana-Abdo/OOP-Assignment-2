@@ -353,8 +353,7 @@ void VoleMachine::run() {
         //here wady instruction in start address to instruction classs
         if (uint8_t(instruction.getOpcode()) == 0x1) {
             //r registers[reg] = *xy num in xy address
-            editRegister(instruction.getR(), memory.read(instruction.getXY()));  // law mshtaghlsh khleha getvalue xy, passing params to memory and register RegisterFile::
-            //should the pc increase by one 
+            editRegister(instruction.getR(), memory.read(instruction.getXY()));  
         }
         else if (uint8_t(instruction.getOpcode()) == 0x2) {
             editRegister(instruction.getR(), instruction.getXY());
