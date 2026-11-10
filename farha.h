@@ -1,4 +1,5 @@
 #pragma once
+
 #ifndef _FARHA_H
 #define _FARHA_H
 #include <iostream>
@@ -213,44 +214,9 @@ public:
     void start();
 
  
-    /*machine();
-    ui(machine);*/ //extras
-
-    
-
-    
-    
-
 
 };
 
 
 
 #endif
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
